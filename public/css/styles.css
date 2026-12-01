@@ -118,3 +118,32 @@ nav .btn.on,.deskonly.on{background:var(--gold);color:#000}
     min-height: 420px;
   }
 }
+
+/* ZIMOVA step 2: edge-to-edge map with the booking panel floating on top (desktop only) */
+@media (min-width: 801px) {
+  main:has(.split) {
+    max-width: none;
+    padding: 0;
+  }
+  .split {
+    display: block;
+    position: relative;
+  }
+  .split #map {
+    height: calc(100vh - 110px);
+    height: calc(100dvh - 110px);
+    border-radius: 0;
+    border: 0;
+  }
+  .split > div:first-child {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    width: 380px;
+    z-index: 1000;
+  }
+  .split > div:first-child #panel {
+    max-height: calc(100dvh - 150px);
+    overflow: auto;
+  }
+}
