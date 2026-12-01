@@ -97,7 +97,7 @@ nav .btn.on,.deskonly.on{background:var(--gold);color:#000}
 .grab{display:none}@media(max-width:760px){.grab{display:block;width:44px;height:5px;border-radius:5px;border:0;background:var(--line);margin:0 auto 8px;cursor:pointer}}
 .modal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0);display:flex;align-items:center;justify-content:center;padding:16px;transition:background .25s;visibility:hidden}.modal.in{background:rgba(0,0,0,.6);visibility:visible}
 .sheet{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;width:min(420px,100%);transform:translateY(24px) scale(.97);opacity:0;transition:transform .3s var(--ease),opacity .25s}.modal.in .sheet{transform:none;opacity:1}.sheet h3{margin:0 0 6px;color:var(--gold)}
-.notes{position:fixed;top:56px;right:12px;z-index:150;width:min(340px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:0 18px 40px -12px rgba(0,0,0,.6);animation:fadeUp .3s var(--ease)}.notes h4{margin:0 0 8px;color:var(--gold)}
+.notes{position:fixed;top:56px;right:12px;z-index:150;width:min(340px,calc(100vw - 24px));max-height:50vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:0 18px 40px -12px rgba(0,0,0,.6);animation:fadeUp .3s var(--ease)}.notes h4{margin:0 0 8px;color:var(--gold)}
 .note{padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}.note em{display:block;color:var(--mute);font-size:11px;font-style:normal}.note.new span{font-weight:700}
 .skel{height:18px;border-radius:8px;margin:10px 0;background:linear-gradient(90deg,var(--line) 25%,#3a3a3a 50%,var(--line) 75%);background-size:200% 100%;animation:shim 1.3s linear infinite}@keyframes shim{to{background-position:-200% 0}}
 .stepper{display:flex;justify-content:space-between;position:relative;margin:6px 0 14px}.stepper:before,.stepper:after{content:"";position:absolute;top:6px;left:10%;height:3px;border-radius:3px}.stepper:before{right:10%;background:var(--line)}.stepper:after{width:calc(var(--p)*20%);background:var(--gold);transition:width .8s var(--ease)}
@@ -145,5 +145,41 @@ nav .btn.on,.deskonly.on{background:var(--gold);color:#000}
   .split #panel {
     max-height: calc(100dvh - 150px);
     overflow: auto;
+  }
+}
+/* ZIMOVA step 3: phone layout - full-screen map with a bottom sheet (phones only) */
+@media (max-width: 760px) {
+  main:has(.split) {
+    padding: 0;
+    max-width: none;
+  }
+  .split {
+    display: block;
+    position: relative;
+  }
+  .split #map {
+    height: calc(100vh - 155px);
+    height: calc(100dvh - 155px);
+    min-height: 0;
+    border-radius: 0;
+    border: 0;
+  }
+  .split > :first-child {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1000;
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.45);
+  }
+  .split > div:first-child {
+    background: var(--card);
+    padding-top: 10px;
+  }
+  .split > div:first-child #panel {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
   }
 }
