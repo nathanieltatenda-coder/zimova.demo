@@ -93,7 +93,7 @@ nav .btn.on,.deskonly.on{background:var(--gold);color:#000}
  [data-theme=light] #bnav.show{background:rgba(255,255,255,.94)}
  #bnav button{flex:1;background:none;border:0;color:var(--mute);font-size:11px;display:flex;flex-direction:column;gap:2px;align-items:center;padding:6px 0;cursor:pointer;transition:color .25s,transform .3s var(--ease)}#bnav button.on{color:var(--gold);transform:translateY(-3px)}#bnav .ic{font-size:20px}
  #bnav:after{content:"";position:absolute;top:0;left:calc(var(--i,0)*(100%/var(--n,4)) + (100%/var(--n,4))/2 - 14px);width:28px;height:3px;border-radius:3px;background:var(--gold);transition:left .4s var(--ease)}
- #toast{bottom:84px}.split>div:first-child{order:2}#panel{transition:max-height .45s var(--ease),padding .3s;overflow:auto;max-height:70vh}#panel.collapsed{max-height:0;padding-top:0;padding-bottom:0;border-width:0}}
+ #toast{bottom:84px}.split>:first-child{order:2}#panel{transition:max-height .45s var(--ease),padding .3s;overflow:auto;max-height:70vh}#panel.collapsed{max-height:0;padding-top:0;padding-bottom:0;border-width:0}}
 .grab{display:none}@media(max-width:760px){.grab{display:block;width:44px;height:5px;border-radius:5px;border:0;background:var(--line);margin:0 auto 8px;cursor:pointer}}
 .modal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0);display:flex;align-items:center;justify-content:center;padding:16px;transition:background .25s;visibility:hidden}.modal.in{background:rgba(0,0,0,.6);visibility:visible}
 .sheet{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;width:min(420px,100%);transform:translateY(24px) scale(.97);opacity:0;transition:transform .3s var(--ease),opacity .25s}.modal.in .sheet{transform:none;opacity:1}.sheet h3{margin:0 0 6px;color:var(--gold)}
@@ -135,14 +135,14 @@ nav .btn.on,.deskonly.on{background:var(--gold);color:#000}
     border-radius: 0;
     border: 0;
   }
-  .split > div:first-child {
+  .split >first-child {
     position: absolute;
     top: 16px;
     left: 16px;
     width: 380px;
     z-index: 1000;
   }
-  .split > div:first-child #panel {
+  .split #panel {
     max-height: calc(100dvh - 150px);
     overflow: auto;
   }
