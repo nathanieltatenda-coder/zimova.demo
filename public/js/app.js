@@ -27,8 +27,8 @@ const authed = r => { token = r.token; me = r.user; localStorage.setItem('zt', t
 $('#logo').onclick = e => { e.preventDefault(); home(); };
 const initMap = (id = 'map') => {
   map = L.map(id, { maxBounds: [[-24, 24], [-14.5, 34]], minZoom: 5 }).setView([-19.0, 29.8], 6);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19, subdomains: 'abcd', attribution: '© OpenStreetMap contributors © CARTO' }).addTo(map);
-  if (MAPS.google) { let sat = false; const b = document.createElement('button'); b.className = 'btn sm ghost maptype'; b.textContent = 'Satellite';
+   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap contributors' }).addTo(map);
+   if (MAPS.google) { let sat = false; const b = document.createElement('button'); b.className = 'btn sm ghost maptype'; b.textContent = 'Satellite';
     b.onclick = () => { sat = !sat; map.setMapType(sat ? 'sat' : 'road'); b.textContent = sat ? 'Standard' : 'Satellite'; }; document.getElementById(id).appendChild(b); }
 };
 function locate(auto) {   // passenger's current position, only after the browser permission is granted
