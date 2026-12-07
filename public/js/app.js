@@ -240,7 +240,7 @@ function drawExtra() {
 }
 function showQuote() {
   const q = P.quote, f = q.fares[fareKey()];
-  $('#quoteBox').innerHTML = `<p><b>${q.km} km</b> by road · about ${q.min} min · pickup in ${esc(q.town)} <span class="sim">estimate</span></p><div class="veh sel"><span>${TYPE[P.opt]}</span>${numEl(f.totalC)}</div><p class="hint">${q.driversOnline ? q.driversOnline + ' driver(s) online in ' + esc(q.town) : 'No drivers online in ' + esc(q.town) + ' right now'}</p>` +
+  $('#quoteBox').innerHTML = `<div class="fare-card"><div class="fc-top"><span>${TYPE[P.opt]}</span><span class="fc-price">${numEl(f.totalC)}</span></div><div class="fc-meta"><span>🕒 ${q.min} min</span><span>📏 ${q.km} km</span><span>📍 ${esc(q.town)}</span></div><span class="sim">estimate</span></div><p class="hint">${q.driversOnline ? q.driversOnline + ' driver(s) online in ' + esc(q.town) : 'No drivers online in ' + esc(q.town) + ' right now'}</p>` +
     (P.opt === 'shared' ? `<p class="hint">Private would be ${money(q.fares.private.totalC)} for this route.</p>` : '') + breakdown(f); $('#book').disabled = false; runNums($('#quoteBox'));
 }
 function setPt(k, ll, label) {
@@ -374,3 +374,4 @@ const adminTabs = {
     el.innerHTML = `<h2>Audit log</h2><div class="wrap"><table>` + (l.map(a => `<tr><td>${new Date(a.at).toLocaleString()}</td><td>${esc(a.by)}</td><td>${a.action}</td><td>${esc(a.detail).slice(0, 160)}</td></tr>`).join('') || '<tr><td>No admin actions yet.</td></tr>') + `</table></div>`; }
 };
 (async () => { await Promise.all([window.mapsReady, new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r))]); const sc = new URLSearchParams(location.search).get('share'); if (sc) { views.share(sc); return; } if (token) { try { me = (await api('/me')).user; } catch { token = null; localStorage.removeItem('zt'); } } home(); })();
+

@@ -201,3 +201,31 @@ nav .btn.on,.deskonly.on{background:var(--gold);color:#000}
   font-size: 22px;
   line-height: 1;
 }
+/* Fare card */
+.fare-card {
+  border: 1px solid #d4af37;
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin: 8px 0;
+  background: rgba(212, 175, 55, 0.08);
+}
+.fare-card .fc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+}
+.fare-card .fc-price {
+  font-size: 28px;
+  font-weight: 800;
+  color: #d4af37;
+}
+.fare-card .fc-meta {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  font-size: 14px;
+  opacity: 0.9;
+}
+
