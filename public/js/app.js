@@ -80,10 +80,30 @@ function reveal() { const io = new IntersectionObserver(es => es.forEach(e => { 
 const savedPlaces = () => { try { return JSON.parse(localStorage.getItem('zp') || '[]'); } catch { return []; } };
 function savedUI() {
   const box = $('#saved'); if (!box) return;
-  box.innerHTML = savedPlaces().map((p, i) => `<button class="btn sm ghost" data-p="${i}">★ ${esc(p.name)}</button>`).join('') + `<button class="btn sm" id="savePt">+ Save last pin</button>`;
-  $$('[data-p]', box).forEach(b => b.onclick = () => { const p = savedPlaces()[b.dataset.p]; setPt(!P.from ? 'from' : 'to', L.latLng(p.lat, p.lng), p.name); map.setView([p.lat, p.lng], 12); });
-  $('#savePt').onclick = () => { const k = P.last; if (!k || !P[k]) return toast('Drop a pin first, then save it'); const name = (prompt('Name this place', 'Home') || '').trim().slice(0, 20); if (!name) return;
-    localStorage.setItem('zp', JSON.stringify([...savedPlaces().slice(-5), { name, lat: P[k].lat, lng: P[k].lng }])); savedUI(); toast('Saved'); };
+  const all = savedPlaces();
+  const get = n => all.find(p => p.name === n);
+  const store = (name, k) => {
+    const rest = savedPlaces().filter(p => p.name !== name).slice(-9);
+    localStorage.setItem('zp', JSON.stringify([...rest, { name, lat: P[k].lat, lng: P[k].lng }]));
+    savedUI(); toast(name + ' saved');
+  };
+  const use = p => { setPt(!P.from ? 'from' : 'to', L.latLng(p.lat, p.lng), p.name); map.setView([p.lat, p.lng], 12); };
+  const chip = (icon, name) => `<button class="btn sm ghost" data-q="${name}">${icon} ${get(name) ? name : 'Set ' + name}</button>`;
+  const others = all.filter(p => p.name !== 'Home' && p.name !== 'Work');
+  box.innerHTML = chip('🏠', 'Home') + chip('💼', 'Work')
+    + others.map(p => `<button class="btn sm ghost" data-o="${all.indexOf(p)}">★ ${esc(p.name)}</button>`).join('')
+    + `<button class="btn sm" id="savePt">+ Save last pin</button>`;
+  $$('[data-q]', box).forEach(b => b.onclick = () => {
+    const n = b.dataset.q, p = get(n); if (p) return use(p);
+    const k = P.last; if (!k || !P[k]) return toast('Drop a pin first, then tap ' + n + ' to save it');
+    store(n, k);
+  });
+  $$('[data-o]', box).forEach(b => b.onclick = () => use(all[b.dataset.o]));
+  $('#savePt').onclick = () => {
+    const k = P.last; if (!k || !P[k]) return toast('Drop a pin first, then save it');
+    const name = (prompt('Name this place', 'Home') || '').trim().slice(0, 20); if (!name) return;
+    store(name, k);
+  };
 }
 views.share = async code => {   // public read-only live trip page
   main.innerHTML = `<div class="split"><aside class="card" id="panel"><h2>Live trip</h2><p class="hint">Loading…</p></aside><div id="map"></div></div>`; initMap(); let drawn = false;
@@ -138,6 +158,43 @@ views.driverReg = async () => {
 views.passenger = async () => {
   main.innerHTML = `<div class="split"><div><button class="grab" id="grab" aria-label="Expand or collapse booking panel"></button><aside class="card" id="panel"></aside></div><div id="map"></div></div>`; $('#grab').onclick = () => $('#panel').classList.toggle('collapsed'); initMap(); api('/towns').then(ts => { if (map) ts.forEach(t => L.polygon(t.polygon, { color: '#d4af37', weight: 1, dashArray: '4', fillOpacity: .07, interactive: false }).addTo(map)); }).catch(() => {});
   map.on('click', e => { if (P.mode === 'plan') setPt(!P.from ? 'from' : 'to', e.latlng); });
+      { // Centre pickup pin: move the map, then tap the button to confirm
+    const box = map.getContainer();
+    const pinEl = document.createElement('div');
+    pinEl.textContent = '📍';
+    pinEl.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);font-size:36px;z-index:1000;pointer-events:none;';
+    const btn = document.createElement('button');
+    btn.className = 'btn sm';
+    btn.style.cssText = 'position:absolute;left:50%;top:calc(50% + 12px);transform:translateX(-50%);z-index:1000;';
+    const cancel = document.createElement('button');
+    cancel.className = 'btn sm ghost';
+    cancel.textContent = 'Cancel';
+    cancel.style.cssText = 'position:absolute;right:12px;top:12px;z-index:1000;display:none;';
+    L.DomEvent.disableClickPropagation(btn);
+    L.DomEvent.disableClickPropagation(cancel);
+    const syncBtn = () => {
+      btn.textContent = !P.from ? 'Set pickup here' : 'Set destination here';
+      cancel.style.display = P.from ? '' : 'none';
+    };
+    btn.onclick = () => {
+      setPt(!P.from ? 'from' : 'to', map.getCenter());
+      syncBtn();
+      if (P.from && P.to) { pinEl.style.display = 'none'; btn.style.display = 'none'; }
+    };
+    cancel.onclick = () => {
+      ['from', 'to', 'route'].forEach(k => { if (layers[k]) { map.removeLayer(layers[k]); delete layers[k]; } });
+      P.from = null; P.to = null; P.quote = null; P.qid = (P.qid || 0) + 1;
+      const f = $('#fromIn'), t = $('#toIn'); if (f) f.value = ''; if (t) t.value = '';
+      const q = $('#quoteBox'); if (q) q.textContent = 'Set both pins to see the road distance and fare.';
+      const bk = $('#book'); if (bk) bk.disabled = true;
+      pinEl.style.display = ''; btn.style.display = '';
+      syncBtn();
+    };
+    map.on('moveend', syncBtn);
+    box.appendChild(pinEl); box.appendChild(btn); box.appendChild(cancel);
+    syncBtn();
+  }
+
   await tickP(); timer = setInterval(tickP, 3000);
 };
 async function tickP() {
@@ -150,7 +207,7 @@ async function tickP() {
 function renderPlan() {
   ['from', 'to', 'route', 'drv'].forEach(k => layers[k] && (map.removeLayer(layers[k]), delete layers[k]));
   Object.assign(P, { from: null, to: null, quote: null, opt: P.opt || 'private', names: {} });
-  $('#panel').innerHTML = `<h2>Book with ZIMOVA</h2>${phoneBanner()}<div class="seg" id="seg">${Object.entries({ private: 'Private', shared: 'Shared', package: 'Package', someone: 'For someone' }).map(([k, t]) => `<button data-o="${k}" class="${k === P.opt ? 'on' : ''}">${t}</button>`).join('')}</div>
+  $('#panel').innerHTML = `<h2>Book with ZIMOVA</h2>${phoneBanner()}<div class="seg" id="seg">${Object.entries({ private: ['🚗', 'Private'], shared: ['👥', 'Shared'], package: ['📦', 'Package'], someone: ['🧑', 'For someone'] }).map(([k, [i, t]]) => `<button data-o="${k}" class="${k === P.opt ? 'on' : ''}"><span class="ico">${i}</span><span>${t}</span></button>`).join('')}</div>
   <p class="hint">Your pickup must be inside a gold service area. Tap the map to drop a <b>pickup</b> pin, then a <b>destination</b> pin. Drag pins to adjust, or search a town.</p>
   <label>Pickup</label><div class="row"><input id="fromIn" placeholder="e.g. Harare"><button class="btn sm ghost" id="loc" title="Use my current location">📍</button><button class="btn sm" data-s="from">Search</button></div>
   <label>Destination</label><div class="row"><input id="toIn" placeholder="e.g. Bulawayo"><button class="btn sm" data-s="to">Search</button></div>
