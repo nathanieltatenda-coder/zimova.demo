@@ -183,3 +183,7 @@ nav .btn.on,.deskonly.on{background:var(--gold);color:#000}
     background: transparent;
   }
 }
+/* Dark map using the normal OpenStreetMap tiles (no API key) */
+[data-theme="dark"] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.6);
+}
