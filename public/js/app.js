@@ -172,10 +172,14 @@ views.passenger = async () => {
     cancel.style.cssText = 'position:absolute;right:12px;top:12px;z-index:1000;display:none;';
     L.DomEvent.disableClickPropagation(btn);
     L.DomEvent.disableClickPropagation(cancel);
+
     const syncBtn = () => {
       btn.textContent = !P.from ? 'Set pickup here' : 'Set destination here';
       cancel.style.display = P.from ? '' : 'none';
-    };
+      const both = !!(P.from && P.to);
+      pinEl.style.display = both ? 'none' : '';
+      btn.style.display = both ? 'none' : '';
+      };
     btn.onclick = () => {
       setPt(!P.from ? 'from' : 'to', map.getCenter());
       syncBtn();
@@ -249,6 +253,7 @@ function setPt(k, ll, label) {
   const inp = $('#' + k + 'In'); inp.value = label || `${ll.lat.toFixed(4)}, ${ll.lng.toFixed(4)}`;
   if (!label) MAPS.reverse(ll).then(n => { if (n && P[k] && P[k].lat === ll.lat) inp.value = n; }).catch(() => {});
   quote();
+    map.fire('moveend');
 }
 async function quote() {
   if (!P.from || !P.to) return; const id = P.qid = (P.qid || 0) + 1, box = $('#quoteBox'); $('#book').disabled = true; box.textContent = 'Finding the road route…';

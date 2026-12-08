@@ -228,4 +228,9 @@ nav .btn.on,.deskonly.on{background:var(--gold);color:#000}
   font-size: 14px;
   opacity: 0.9;
 }
-
+/* Keep the bottom sheet above the centre pin and its button (phones) */
+@media (max-width: 760px) {
+  .split > :first-child {
+    z-index: 1100;
+  }
+}
