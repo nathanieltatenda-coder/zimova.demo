@@ -186,6 +186,17 @@ app.post('/api/auth/reset', wrap((req, res) => {
 }));
 app.post('/api/auth/driver-register', register('driver'));
 app.get('/api/me', auth(), (req, res) => res.json({ user: pub(req.user) }));
+app.post('/api/me/delete', auth('passenger'), wrap((req, res) => {   // passengers only: anonymise the account, keep trip and payment records
+  const u = req.user, h = hash(String(req.body.password || ''), u.salt);
+  if (!crypto.timingSafeEqual(Buffer.from(h), Buffer.from(u.hash))) throw bad('Password is wrong', 403);
+  if (db.bookings.some(b => b.passengerId === u.id && LIVE.includes(b.status))) throw bad('Finish or cancel your active ride first', 409);
+  audit({ email: u.id }, 'account_delete', u.id);
+  u.name = 'Deleted user'; u.email = 'deleted-' + u.id + '@deleted.invalid'; u.phone = ''; delete u.emergency; delete u.devices; delete u.rcode;
+  u.emailVerified = false; u.phoneVerified = false; u.status = 'suspended'; u.deletedAt = Date.now();
+  u.salt = crypto.randomBytes(16).toString('hex'); u.hash = hash(crypto.randomBytes(16).toString('hex'), u.salt); u.tv = (u.tv || 0) + 1;
+  db.notes = (db.notes || []).filter(n => n.userId !== u.id);
+  save(); res.json({ ok: true });
+}));
 app.get('/api/config', auth(), (req, res) => res.json(db.config));
 app.get('/api/map-config', (req, res) => res.json(process.env.GOOGLE_MAPS_BROWSER_KEY ? { provider: 'google', key: process.env.GOOGLE_MAPS_BROWSER_KEY, mapId: process.env.GOOGLE_MAPS_MAP_ID || 'DEMO_MAP_ID' } : { provider: 'osm' }));
 app.post('/api/driver/location', auth('driver'), wrap((req, res) => {   // only accepted while the driver has an active trip
