@@ -286,7 +286,13 @@ nav .btn.on,.deskonly.on{background:var(--gold);color:#000}
 .trip .tr-route { font-weight: 600; margin: 6px 0 2px; }
 .trip .tr-bottom { display: flex; justify-content: space-between; align-items: baseline; margin-top: 6px; }
 .trip .tr-total { font-size: 22px; font-weight: 800; color: #d4af37; }
-
+/* Profile header */
+.pf-head { display: flex; align-items: center; gap: 14px; padding: 14px 4px 6px; animation: zFadeUp 0.3s ease-out; }
+.pf-avatar { width: 56px; height: 56px; border-radius: 50%; background: #d4af37; color: #111; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800; flex: none; }
+.pf-name { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+@media (max-width: 760px) {
+  #pf .btn, #cpw, #thm2 { width: 100%; }
+}
 
 
 
