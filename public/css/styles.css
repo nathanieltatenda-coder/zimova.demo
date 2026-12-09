@@ -234,3 +234,59 @@ nav .btn.on,.deskonly.on{background:var(--gold);color:#000}
     z-index: 1100;
   }
 }
+/* Keep the Book ride button visible at the bottom of the sheet (phones) */
+@media (max-width: 760px) {
+  #book {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    width: 100%;
+    margin-top: 10px;
+    box-shadow: 0 -12px 14px var(--card);
+  }
+}
+/* Booking motion */
+@keyframes zFadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes zPop {
+  0% { transform: scale(0.7); }
+  60% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+@keyframes zPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+.fare-card { animation: zFadeUp 0.35s ease-out; }
+.seg button { transition: background 0.25s, color 0.25s, transform 0.15s; }
+.seg button:active { transform: scale(0.95); }
+.seg button.on .ico { animation: zPop 0.3s ease-out; }
+#book:not(:disabled) { animation: zPulse 2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .fare-card, .seg button.on .ico, #book { animation: none; }
+}
+/* Stop the browser's light autofill colour on dark inputs */
+[data-theme="dark"] input:-webkit-autofill,
+[data-theme="dark"] input:-webkit-autofill:focus,
+[data-theme="dark"] select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #0d0d0d inset !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff;
+}
+/* Dark background behind map tiles while they load */
+[data-theme="dark"] .leaflet-container {
+  background: #0d0d0d;
+}
+/* My trips cards */
+.trip { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 10px 0; animation: zFadeUp 0.3s ease-out; }
+.trip .tr-top { display: flex; justify-content: space-between; align-items: center; }
+.trip .tr-date { font-size: 13px; opacity: 0.8; }
+.trip .tr-route { font-weight: 600; margin: 6px 0 2px; }
+.trip .tr-bottom { display: flex; justify-content: space-between; align-items: baseline; margin-top: 6px; }
+.trip .tr-total { font-size: 22px; font-weight: 800; color: #d4af37; }
+
+
+
+

@@ -212,7 +212,7 @@ function renderPlan() {
   ['from', 'to', 'route', 'drv'].forEach(k => layers[k] && (map.removeLayer(layers[k]), delete layers[k]));
   Object.assign(P, { from: null, to: null, quote: null, opt: P.opt || 'private', names: {} });
   $('#panel').innerHTML = `<h2>Book with ZIMOVA</h2>${phoneBanner()}<div class="seg" id="seg">${Object.entries({ private: ['🚗', 'Private'], shared: ['👥', 'Shared'], package: ['📦', 'Package'], someone: ['🧑', 'For someone'] }).map(([k, [i, t]]) => `<button data-o="${k}" class="${k === P.opt ? 'on' : ''}"><span class="ico">${i}</span><span>${t}</span></button>`).join('')}</div>
-  <p class="hint">Your pickup must be inside a gold service area. Tap the map to drop a <b>pickup</b> pin, then a <b>destination</b> pin. Drag pins to adjust, or search a town.</p>
+  <p class="hint">Move the map and tap <b>Set pickup here</b>, or search a town. Pickup must be inside a gold service area.</p>
   <label>Pickup</label><div class="row"><input id="fromIn" placeholder="e.g. Harare"><button class="btn sm ghost" id="loc" title="Use my current location">📍</button><button class="btn sm" data-s="from">Search</button></div>
   <label>Destination</label><div class="row"><input id="toIn" placeholder="e.g. Bulawayo"><button class="btn sm" data-s="to">Search</button></div>
   <div id="extra"></div><div id="quoteBox" class="hint">Set both pins to see the road distance and fare.</div>
@@ -296,10 +296,17 @@ function renderReceipt(b) {
 }
 views.history = async () => {
   const l = (await api('/bookings')).filter(b => !ACTIVE.includes(b.status));
-  main.innerHTML = `<div class="card"><h2>My trips</h2><div class="wrap"><table><tr><th>Date</th><th>Route</th><th>Status</th><th class="r">Fare</th><th class="r">Fee</th><th class="r">Total</th><th class="r">Driver</th><th class="r">Commission</th></tr>` +
-    (l.map(b => `<tr><td>${new Date(b.createdAt).toLocaleDateString()}</td><td>${esc(b.fromName)} → ${esc(b.toName)}<br><span class="hint">${typeLabel(b)}</span></td><td>${b.status}${b.status === 'completed' ? ' · ' + b.payment.status : ''}${b.cancel?.feeC ? ' · fee ' + money(b.cancel.feeC) + (b.cancel.waived ? ' (waived)' : '') : ''}</td><td class="r">${money(b.fareC)}</td><td class="r">${money(b.feeC)}</td><td class="r">${money(b.totalC)}</td><td class="r">${money(b.driverC)}</td><td class="r">${money(b.commissionC)}</td></tr>`).join('') || '<tr><td colspan="8">No trips yet.</td></tr>') + `</table></div><p class="sim">${sbx('Test mode: payments are simulated')}</p></div>`;
+  const st = b => b.status + (b.status === 'completed' ? ' · ' + b.payment.status : '');
+  main.innerHTML = `<div class="card"><h2>My trips</h2>` +
+    (l.map(b => `<div class="trip">
+      <div class="tr-top"><span class="tr-date">${new Date(b.createdAt).toLocaleDateString()}</span><span class="badge ${b.status === 'completed' ? 'ok' : ''}">${esc(st(b))}</span></div>
+      <div class="tr-route">${esc(b.fromName)} → ${esc(b.toName)}</div>
+      <div class="hint">${typeLabel(b)} · ${b.km} km</div>
+      <div class="tr-bottom"><span class="tr-total">${money(b.totalC)}</span>${b.cancel?.feeC ? `<span class="hint">cancel fee ${money(b.cancel.feeC)}${b.cancel.waived ? ' (waived)' : ''}</span>` : ''}</div>
+      <div class="hint">Fare ${money(b.fareC)} · Fee ${money(b.feeC)} · Driver ${money(b.driverC)} · Commission ${money(b.commissionC)}</div>
+    </div>`).join('') || '<p class="hint">No trips yet.</p>') +
+    `<p class="sim">${sbx('Test mode: payments are simulated')}</p></div>`;
 };
-
 // ---------- driver
 views.driver = async () => {
   main.innerHTML = `<div class="grid2"><section class="card" id="dStat"></section><section class="card"><h2>Active trip</h2><div id="dTrip"></div><div id="map" class="mini"></div></section><section class="card" id="dReq"></section><section class="card" id="dEarn"></section></div>`; initMap();
