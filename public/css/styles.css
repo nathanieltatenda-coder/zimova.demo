@@ -293,6 +293,17 @@ nav .btn.on,.deskonly.on{background:var(--gold);color:#000}
 @media (max-width: 760px) {
   #pf .btn, #cpw, #thm2 { width: 100%; }
 }
+/* Help screen */
+.grid2 > .card { animation: zFadeUp 0.3s ease-out; }
+details { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 8px 0; }
+details summary { cursor: pointer; font-weight: 600; min-height: 24px; }
+details[open] { background: rgba(212, 175, 55, 0.08); border-color: #d4af37; }
+details p { margin: 8px 0 0; }
+#tf textarea { min-height: 110px; }
+@media (max-width: 760px) {
+  #tf .btn, #ec { width: 100%; }
+}
+
 
 
 
